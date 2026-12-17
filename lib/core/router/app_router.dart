@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:staff_track/features/attendence/presentation/screen/employee_home_screen.dart';
 import 'package:staff_track/features/device/presentation/screens/register_device_screen.dart';
 import '../../features/auth/presentation/screens/change_password_screen.dart';
 import '../../features/auth/presentation/screens/login_screen.dart';
@@ -35,7 +36,7 @@ abstract final class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.home,
-        builder: (_, __) => const _Placeholder('Home'),
+        builder: (_, __) => const EmployeeHomeScreen(),
       ),
     ],
   );

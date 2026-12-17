@@ -51,7 +51,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _openChangePassword() async {
     if (!_formKey.currentState!.validate()) {
-      AppSnackBar.info('Enter your employee number and current password first');
+      AppSnackBar.info('Enter your attendence number and current password first');
       return;
     }
     FocusManager.instance.primaryFocus?.unfocus();
@@ -88,7 +88,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             AppTextField(
               controller: _number,
               label: 'Employee number',
-              hint: 'Enter your employee number',
+              hint: 'Enter your attendence number',
               icon: Icons.badge_outlined,
               validator: (v) => v == null || v.trim().isEmpty
                   ? 'Employee number is required'

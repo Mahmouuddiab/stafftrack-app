@@ -1,0 +1,52 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/ds/attendance_ds.dart';
+import '../../data/ds/attendance_signer_ds.dart';
+import '../../data/ds/location_ds.dart';
+import '../../data/repository/attendance_repository_impl.dart';
+import '../../domain/repository/attendance_repository.dart';
+import '../../domain/usecase/check_in_usecase.dart';
+import '../../domain/usecase/check_out_usecase.dart';
+
+final attendanceRepositoryProvider = Provider<AttendanceRepository>(
+      (ref) => AttendanceRepositoryImpl(
+    AttendanceDsImpl(),
+    AttendanceSignerDsImpl(),
+    LocationDsImpl(),
+  ),
+);
+
+final checkInUseCaseProvider = Provider(
+      (ref) => CheckInUseCase(ref.watch(attendanceRepositoryProvider)),
+);
+
+final checkOutUseCaseProvider = Provider(
+      (ref) => CheckOutUseCase(ref.watch(attendanceRepositoryProvider)),
+);
+
+class AttendanceController extends AsyncNotifier<void> {
+  @override
+  Future<void> build() async {}
+
+  Future<bool> checkIn() => _run(ref.read(checkInUseCaseProvider).call);
+
+  Future<bool> checkOut() => _run(ref.read(checkOutUseCaseProvider).call);
+
+  Future<bool> _run(Future<void> Function() action) async {
+    if (state.isLoading) return false;
+    state = const AsyncLoading();
+    try {
+      await action();
+      state = const AsyncData(null);
+      return true;
+    } catch (e, st) {
+      state = AsyncError(e, st);
+      return false;
+    }
+  }
+}
+
+final attendanceControllerProvider =
+AsyncNotifierProvider<AttendanceController, void>(
+  AttendanceController.new,
+);

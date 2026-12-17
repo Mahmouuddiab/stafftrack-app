@@ -49,7 +49,7 @@ class RegisterDeviceScreen extends ConsumerWidget {
           const SizedBox(height: 12),
           const DeviceInfoTile(
             icon: Icons.smartphone_rounded,
-            title: 'One phone per employee',
+            title: 'One phone per attendence',
             subtitle: 'To change your phone, contact the admin',
           ),
           const SizedBox(height: 12),

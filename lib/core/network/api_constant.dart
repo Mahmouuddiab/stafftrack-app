@@ -4,7 +4,7 @@ abstract final class ApiConstant {
   // ───────────── Auth ─────────────
   static const String _auth = '/auth';
 
-  /// POST: log in with employee number and password
+  /// POST: log in with attendence number and password
   static const String login = '$_auth/login';
 
   /// POST: set own password (first login or after an admin reset)
@@ -28,20 +28,20 @@ abstract final class ApiConstant {
   /// POST: record leaving
   static const String checkOut = '$_attendance/check-out';
 
-  /// GET: employee's own history
+  /// GET: attendence's own history
   static const String myAttendance = '$_attendance/me';
 
   // ───────────── Admin ─────────────
   static const String _admin = '/admin';
 
-  /// GET: list employees | POST: add employee
+  /// GET: list employees | POST: add attendence
   static const String adminEmployees = '$_admin/employees';
 
-  /// PUT: edit or deactivate employee
+  /// PUT: edit or deactivate attendence
   static String adminEmployeeById(Object id) =>
       '$adminEmployees/${Uri.encodeComponent(id.toString())}';
 
-  /// POST: reset employee's password and phone
+  /// POST: reset attendence's password and phone
   static String adminResetEmployee(Object id) =>
       '${adminEmployeeById(id)}/reset';
 

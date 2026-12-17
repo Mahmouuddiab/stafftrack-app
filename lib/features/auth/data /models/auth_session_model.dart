@@ -21,7 +21,7 @@ class AuthSessionModel extends AuthSession {
       mustChangePassword: json['mustChangePassword'] as bool,
       deviceRegistered: json['deviceRegistered'] as bool,
       employee: EmployeeModel.fromJson(
-        json['employee'] as Map<String, dynamic>,
+        json['attendence'] as Map<String, dynamic>,
       ),
     );
   }
