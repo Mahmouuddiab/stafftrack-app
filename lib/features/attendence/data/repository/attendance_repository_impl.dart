@@ -1,5 +1,6 @@
 import '../../../../core/error/app_exception.dart';
 import '../../domain/entities/attendance_proof.dart';
+import '../../domain/entities/attendance_record.dart';
 import '../../domain/repository/attendance_repository.dart';
 import '../ds/attendance_ds.dart';
 import '../ds/attendance_signer_ds.dart';
@@ -13,20 +14,21 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
   const AttendanceRepositoryImpl(this._remote, this._signer, this._location);
 
   @override
+  Future<List<AttendanceRecord>> getMyAttendance() => _remote.getMyAttendance();
+
+  @override
   Future<void> checkIn() => _record(_remote.checkIn);
 
   @override
   Future<void> checkOut() => _record(_remote.checkOut);
 
   Future<void> _record(
-    Future<void> Function({
+      Future<void> Function({
       required AttendanceProof proof,
       required double latitude,
       required double longitude,
-    })
-    send,
-  ) async {
-    // Location first, so the nonce doesn't expire while waiting for GPS
+      }) send,
+      ) async {
     final location = await _location.getCurrent();
     final challenge = await _remote.getChallenge();
     final signature = await _signer.sign(challenge.nonce);

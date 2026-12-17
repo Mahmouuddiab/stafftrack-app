@@ -3,33 +3,38 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:staff_track/core/utils/app_colors.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
+import '../../domain/entities/attendance_record.dart';
 import '../providers/attendance_providers.dart';
 import '../widgets/attendance_button.dart';
+import '../widgets/today_card.dart';
 
-class EmployeeHomeScreen extends ConsumerStatefulWidget {
+class EmployeeHomeScreen extends ConsumerWidget {
   const EmployeeHomeScreen({super.key});
 
-  @override
-  ConsumerState<EmployeeHomeScreen> createState() => _EmployeeHomeScreenState();
-}
-
-class _EmployeeHomeScreenState extends ConsumerState<EmployeeHomeScreen> {
-  bool _isCheckIn = true;
-
-  Future<void> _submit() async {
-    final isCheckIn = _isCheckIn;
+  Future<void> _submit(WidgetRef ref, bool isCheckIn) async {
     final controller = ref.read(attendanceControllerProvider.notifier);
     final ok = await (isCheckIn ? controller.checkIn() : controller.checkOut());
-    if (!ok || !mounted) return;
+    if (!ok) return;
 
     AppSnackBar.success(
       isCheckIn ? 'Checked in successfully' : 'Checked out successfully',
     );
-    if (isCheckIn) setState(() => _isCheckIn = false);
+  }
+
+  AttendanceRecord? _today(List<AttendanceRecord> records) {
+    final now = DateTime.now();
+    final key =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-'
+        '${now.day.toString().padLeft(2, '0')}';
+
+    for (final record in records) {
+      if (record.workDate == key) return record;
+    }
+    return null;
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     ref.listen(attendanceControllerProvider, (_, next) {
       if (next is AsyncError) {
         final e = next.error;
@@ -39,7 +44,9 @@ class _EmployeeHomeScreenState extends ConsumerState<EmployeeHomeScreen> {
       }
     });
 
-    final loading = ref.watch(attendanceControllerProvider).isLoading;
+    final records = ref.watch(myAttendanceProvider);
+    final busy =
+        ref.watch(attendanceControllerProvider).isLoading || records.isLoading;
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -49,54 +56,80 @@ class _EmployeeHomeScreenState extends ConsumerState<EmployeeHomeScreen> {
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.white,
       ),
-      body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            SegmentedButton<bool>(
-              segments: const [
-                ButtonSegment(
-                  value: true,
-                  label: Text('Check in'),
-                  icon: Icon(Icons.login_rounded),
-                ),
-                ButtonSegment(
-                  value: false,
-                  label: Text('Check out'),
-                  icon: Icon(Icons.logout_rounded),
-                ),
-              ],
-              selected: {_isCheckIn},
-              showSelectedIcon: false,
-              onSelectionChanged: loading
-                  ? null
-                  : (value) => setState(() => _isCheckIn = value.first),
-              style: SegmentedButton.styleFrom(
-                backgroundColor: AppColors.surface,
-                foregroundColor: AppColors.primary,
-                selectedBackgroundColor: AppColors.primary,
-                selectedForegroundColor: AppColors.white,
-                side: const BorderSide(color: AppColors.border),
-              ),
-            ),
-            const SizedBox(height: 48),
-            AttendanceButton(
-              label: _isCheckIn ? 'Check in' : 'Check out',
-              isLoading: loading,
-              onTap: _submit,
-            ),
-            const SizedBox(height: 28),
-            Text(
-              _isCheckIn
-                  ? 'Tap to record your arrival'
-                  : 'Tap to record your leaving',
-              style: const TextStyle(
-                fontSize: 15,
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ],
+      body: records.when(
+        loading: () => const Center(
+          child: CircularProgressIndicator(color: AppColors.primary),
         ),
+        error: (e, _) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(e is ServerException ? e.message : 'Something went wrong'),
+              const SizedBox(height: 12),
+              FilledButton(
+                onPressed: () => ref.invalidate(myAttendanceProvider),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                ),
+                child: const Text('Try again'),
+              ),
+            ],
+          ),
+        ),
+        data: (list) {
+          final today = _today(list);
+          final isCheckIn = today?.checkIn == null;
+          final isDone = today?.checkIn != null && today?.checkOut != null;
+
+          return RefreshIndicator(
+            color: AppColors.primary,
+            onRefresh: () => ref.refresh(myAttendanceProvider.future),
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.all(24),
+              children: [
+                TodayCard(record: today),
+                const SizedBox(height: 56),
+                if (isDone) ...[
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    size: 140,
+                    color: AppColors.success,
+                  ),
+                  const SizedBox(height: 16),
+                  const Text(
+                    'Done for today',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ] else ...[
+                  Center(
+                    child: AttendanceButton(
+                      label: isCheckIn ? 'Check in' : 'Check out',
+                      isLoading: busy,
+                      onTap: () => _submit(ref, isCheckIn),
+                    ),
+                  ),
+                  const SizedBox(height: 28),
+                  Text(
+                    isCheckIn
+                        ? 'Tap to record your arrival'
+                        : 'Tap to record your leaving',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          );
+        },
       ),
     );
   }

@@ -4,9 +4,11 @@ import '../../data/ds/attendance_ds.dart';
 import '../../data/ds/attendance_signer_ds.dart';
 import '../../data/ds/location_ds.dart';
 import '../../data/repository/attendance_repository_impl.dart';
+import '../../domain/entities/attendance_record.dart';
 import '../../domain/repository/attendance_repository.dart';
 import '../../domain/usecase/check_in_usecase.dart';
 import '../../domain/usecase/check_out_usecase.dart';
+import '../../domain/usecase/get_my_attendance_usecase.dart';
 
 final attendanceRepositoryProvider = Provider<AttendanceRepository>(
       (ref) => AttendanceRepositoryImpl(
@@ -22,6 +24,14 @@ final checkInUseCaseProvider = Provider(
 
 final checkOutUseCaseProvider = Provider(
       (ref) => CheckOutUseCase(ref.watch(attendanceRepositoryProvider)),
+);
+
+final getMyAttendanceUseCaseProvider = Provider(
+      (ref) => GetMyAttendanceUseCase(ref.watch(attendanceRepositoryProvider)),
+);
+
+final myAttendanceProvider = FutureProvider.autoDispose<List<AttendanceRecord>>(
+      (ref) => ref.watch(getMyAttendanceUseCaseProvider)(),
 );
 
 class AttendanceController extends AsyncNotifier<void> {
@@ -42,6 +52,9 @@ class AttendanceController extends AsyncNotifier<void> {
     } catch (e, st) {
       state = AsyncError(e, st);
       return false;
+    } finally {
+      // Also after a failure: the server may have saved it
+      ref.invalidate(myAttendanceProvider);
     }
   }
 }

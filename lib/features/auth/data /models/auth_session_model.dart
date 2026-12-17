@@ -1,4 +1,6 @@
 import '../../domain/entities/auth_session.dart';
+// If you moved Employee to its own file, uncomment this:
+// import '../../domain/entities/employee.dart';
 
 class AuthSessionModel extends AuthSession {
   const AuthSessionModel({
@@ -11,18 +13,25 @@ class AuthSessionModel extends AuthSession {
 
   factory AuthSessionModel.fromJson(Map<String, dynamic> json) {
     final token = json['token'];
+    final expires = json['expiresAtUtc'];
+    final employee = json['employee'];
+
     if (token is! String || token.isEmpty) {
-      throw const FormatException('Missing token in login response');
+      throw FormatException('Missing token. Keys: ${json.keys.toList()}');
+    }
+    if (expires is! String) {
+      throw FormatException('Missing expiresAtUtc. Keys: ${json.keys.toList()}');
+    }
+    if (employee is! Map) {
+      throw FormatException('Missing employee. Keys: ${json.keys.toList()}');
     }
 
     return AuthSessionModel(
       token: token,
-      expiresAtUtc: DateTime.parse(json['expiresAtUtc'] as String).toUtc(),
-      mustChangePassword: json['mustChangePassword'] as bool,
-      deviceRegistered: json['deviceRegistered'] as bool,
-      employee: EmployeeModel.fromJson(
-        json['attendence'] as Map<String, dynamic>,
-      ),
+      expiresAtUtc: DateTime.parse(expires).toUtc(),
+      mustChangePassword: json['mustChangePassword'] == true,
+      deviceRegistered: json['deviceRegistered'] == true,
+      employee: EmployeeModel.fromJson(Map<String, dynamic>.from(employee)),
     );
   }
 }
@@ -36,9 +45,9 @@ class EmployeeModel extends Employee {
   });
 
   factory EmployeeModel.fromJson(Map<String, dynamic> json) => EmployeeModel(
-    id: json['id'] as int,
-    employeeNumber: json['employeeNumber'] as String,
-    name: json['name'] as String,
-    role: json['role'] as String,
+    id: (json['id'] as num).toInt(),
+    employeeNumber: json['employeeNumber']?.toString() ?? '',
+    name: json['name']?.toString() ?? '',
+    role: json['role']?.toString() ?? '',
   );
 }
