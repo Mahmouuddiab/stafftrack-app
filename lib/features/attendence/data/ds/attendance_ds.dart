@@ -24,6 +24,9 @@ abstract class AttendanceDs {
     required double latitude,
     required double longitude,
   });
+
+  // abstract class AttendanceDs
+  Future<List<AttendanceRecord>> getMyAttendances({String? from, String? to});
 }
 
 class AttendanceDsImpl implements AttendanceDs {
@@ -79,23 +82,21 @@ class AttendanceDsImpl implements AttendanceDs {
     required AttendanceProof proof,
     required double latitude,
     required double longitude,
-  }) =>
-      _send(ApiConstant.checkIn, proof, latitude, longitude);
+  }) => _send(ApiConstant.checkIn, proof, latitude, longitude);
 
   @override
   Future<void> checkOut({
     required AttendanceProof proof,
     required double latitude,
     required double longitude,
-  }) =>
-      _send(ApiConstant.checkOut, proof, latitude, longitude);
+  }) => _send(ApiConstant.checkOut, proof, latitude, longitude);
 
   Future<void> _send(
-      String path,
-      AttendanceProof proof,
-      double latitude,
-      double longitude,
-      ) async {
+    String path,
+    AttendanceProof proof,
+    double latitude,
+    double longitude,
+  ) async {
     try {
       final response = await DioHelper.post(
         path: path,
@@ -117,6 +118,34 @@ class AttendanceDsImpl implements AttendanceDs {
       throw ServerException(messageFromDio(e));
     } catch (e, st) {
       debugPrint('$path error: $e\n$st');
+      throw ServerException();
+    }
+  }
+
+  @override
+  Future<List<AttendanceRecord>> getMyAttendances({
+    String? from,
+    String? to,
+  }) async {
+    try {
+      final response = await DioHelper.get(
+        path: ApiConstant.myAttendance,
+        query: {if (from != null) 'from': from, if (to != null) 'to': to},
+        withAuth: true,
+      );
+
+      if (response.statusCode == 200) {
+        return (response.data as List)
+            .map((e) => AttendanceRecord.fromJson(e as Map<String, dynamic>))
+            .toList();
+      }
+      throw ServerException(messageFromResponse(response));
+    } on ServerException {
+      rethrow;
+    } on DioException catch (e) {
+      throw ServerException(messageFromDio(e));
+    } catch (e, st) {
+      debugPrint('getMyAttendance error: $e\n$st');
       throw ServerException();
     }
   }

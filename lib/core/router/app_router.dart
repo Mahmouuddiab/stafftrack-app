@@ -1,5 +1,6 @@
 import 'package:go_router/go_router.dart';
 import 'package:staff_track/core/screens/splash_screen.dart';
+import 'package:staff_track/features/attendence/presentation/screen/employee_history_screen.dart';
 import '../../features/admin/domain/entities/admin_employee.dart';
 import '../../features/admin/presentation/screens/add_employee_screen.dart';
 import '../../features/admin/presentation/screens/admin_shell_screen.dart';
@@ -18,6 +19,7 @@ abstract final class AppRoutes {
   static const String home = '/home';
   static const String addEmployee = '/admin/employees/add';
   static const String editEmployee = '/admin/employees/edit';
+  static const String history = '/history';
 }
 
 abstract final class AppRouter {
@@ -48,6 +50,10 @@ abstract final class AppRouter {
       GoRoute(
         path: AppRoutes.addEmployee,
         builder: (_, __) => const AddEmployeeScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.history,
+        builder: (_, __) => const EmployeeHistoryScreen(),
       ),
       GoRoute(
         path: AppRoutes.editEmployee,

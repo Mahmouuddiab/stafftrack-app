@@ -23,12 +23,13 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
   Future<void> checkOut() => _record(_remote.checkOut);
 
   Future<void> _record(
-      Future<void> Function({
+    Future<void> Function({
       required AttendanceProof proof,
       required double latitude,
       required double longitude,
-      }) send,
-      ) async {
+    })
+    send,
+  ) async {
     final location = await _location.getCurrent();
     final challenge = await _remote.getChallenge();
     final signature = await _signer.sign(challenge.nonce);
@@ -43,4 +44,8 @@ class AttendanceRepositoryImpl implements AttendanceRepository {
       longitude: location.longitude,
     );
   }
+
+  @override
+  Future<List<AttendanceRecord>> getMyAttendances({String? from, String? to}) =>
+      _remote.getMyAttendances(from: from, to: to);
 }

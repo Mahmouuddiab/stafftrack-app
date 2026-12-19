@@ -9,6 +9,7 @@ import '../../domain/repository/attendance_repository.dart';
 import '../../domain/usecase/check_in_usecase.dart';
 import '../../domain/usecase/check_out_usecase.dart';
 import '../../domain/usecase/get_my_attendance_usecase.dart';
+import '../../domain/usecase/get_my_attendances_usecase.dart';
 
 final attendanceRepositoryProvider = Provider<AttendanceRepository>(
       (ref) => AttendanceRepositoryImpl(
@@ -28,6 +29,10 @@ final checkOutUseCaseProvider = Provider(
 
 final getMyAttendanceUseCaseProvider = Provider(
       (ref) => GetMyAttendanceUseCase(ref.watch(attendanceRepositoryProvider)),
+);
+
+final getMyAttendancesUseCaseProvider = Provider(
+      (ref) => GetMyAttendancesUseCase(ref.watch(attendanceRepositoryProvider)),
 );
 
 final myAttendanceProvider = FutureProvider.autoDispose<List<AttendanceRecord>>(
@@ -62,4 +67,14 @@ class AttendanceController extends AsyncNotifier<void> {
 final attendanceControllerProvider =
 AsyncNotifierProvider<AttendanceController, void>(
   AttendanceController.new,
+);
+
+typedef HistoryQuery = ({String? from, String? to});
+
+final attendanceHistoryProvider = FutureProvider.autoDispose
+    .family<List<AttendanceRecord>, HistoryQuery>(
+      (ref, query) => ref.watch(getMyAttendancesUseCaseProvider)(
+    from: query.from,
+    to: query.to,
+  ),
 );
