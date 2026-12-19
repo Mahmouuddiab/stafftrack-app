@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-
+import 'package:staff_track/features/admin/domain/entities/daily_attendance.dart';
+import 'package:staff_track/features/admin/domain/entities/work_settings.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/network/api_constant.dart';
 import '../../../../core/network/dio_helper.dart';
@@ -25,6 +26,12 @@ abstract class AdminDs {
   });
 
   Future<String> resetEmployee({required int id, String? newPassword});
+
+  Future<DailyAttendance> getDailyAttendance({String? date});
+
+  Future<WorkSettings> getSettings();
+
+  Future<void> updateSettings(WorkSettings settings);
 }
 
 class AdminDsImpl implements AdminDs {
@@ -117,4 +124,37 @@ class AdminDsImpl implements AdminDs {
       throw ServerException();
     }
   }
+
+  @override
+  Future<DailyAttendance> getDailyAttendance({String? date}) =>
+      _guard('getDailyAttendance', () async {
+        final response = await DioHelper.get(
+          path: ApiConstant.adminAttendance,
+          query: {if (date != null) 'date': date},
+          withAuth: true,
+        );
+        _check(response);
+        return DailyAttendance.fromJson(response.data as Map<String, dynamic>);
+      });
+
+  @override
+  Future<WorkSettings> getSettings() => _guard('getSettings', () async {
+    final response = await DioHelper.get(
+      path: ApiConstant.adminSettings,
+      withAuth: true,
+    );
+    _check(response);
+    return WorkSettings.fromJson(response.data as Map<String, dynamic>);
+  });
+
+  @override
+  Future<void> updateSettings(WorkSettings settings) =>
+      _guard('updateSettings', () async {
+        final response = await DioHelper.put(
+          path: ApiConstant.adminSettings,
+          data: settings.toJson(),
+          withAuth: true,
+        );
+        _check(response);
+      });
 }

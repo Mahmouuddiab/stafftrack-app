@@ -1,3 +1,5 @@
+import 'package:staff_track/features/admin/domain/entities/daily_attendance.dart';
+import 'package:staff_track/features/admin/domain/entities/work_settings.dart';
 import '../entities/admin_employee.dart';
 
 abstract class AdminRepository {
@@ -18,4 +20,10 @@ abstract class AdminRepository {
   });
 
   Future<String> resetEmployee({required int id, String? newPassword});
+
+  Future<DailyAttendance> getDailyAttendance({String? date});
+
+  Future<WorkSettings> getSettings();
+
+  Future<void> updateSettings(WorkSettings settings);
 }
