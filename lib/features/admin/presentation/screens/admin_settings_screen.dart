@@ -6,6 +6,7 @@ import 'package:staff_track/core/utils/app_colors.dart';
 import 'package:staff_track/core/widgets/app_snackbar.dart';
 import '../../../attendence/data/ds/location_ds.dart';
 import '../../../auth/presentation/widgets/app_button.dart';
+import '../../../auth/presentation/widgets/logout_button.dart';
 import '../../domain/entities/work_settings.dart';
 import '../providers/admin_providers.dart';
 import '../widgets/settings_section.dart';
@@ -28,17 +29,24 @@ class AdminSettingsScreen extends ConsumerWidget {
             Padding(
               padding: EdgeInsets.fromLTRB(
                 20,
-                MediaQuery.paddingOf(context).top + 12,
-                20,
-                14,
+                MediaQuery.paddingOf(context).top + 4,
+                8,
+                10,
               ),
-              child: const Text(
-                'Settings',
-                style: TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textPrimary,
-                ),
+              child: const Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Settings',
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                  ),
+                  LogoutButton(color: AppColors.red),
+                ],
               ),
             ),
             Expanded(
@@ -93,12 +101,15 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
   late TimeOfDay _start = _parse(widget.initial.workStart);
   late TimeOfDay _end = _parse(widget.initial.workEnd);
   late double _grace = widget.initial.graceMinutes.toDouble().clamp(0, 240);
-  late final _lat =
-  TextEditingController(text: widget.initial.officeLat.toString());
-  late final _lng =
-  TextEditingController(text: widget.initial.officeLng.toString());
-  late final _radius =
-  TextEditingController(text: widget.initial.radiusM.toString());
+  late final _lat = TextEditingController(
+    text: widget.initial.officeLat.toString(),
+  );
+  late final _lng = TextEditingController(
+    text: widget.initial.officeLng.toString(),
+  );
+  late final _radius = TextEditingController(
+    text: widget.initial.radiusM.toString(),
+  );
   bool _locating = false;
 
   @override
@@ -116,7 +127,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
 
   static String _format(TimeOfDay t) =>
       '${t.hour.toString().padLeft(2, '0')}:'
-          '${t.minute.toString().padLeft(2, '0')}:00';
+      '${t.minute.toString().padLeft(2, '0')}:00';
 
   int _minutes(TimeOfDay t) => t.hour * 60 + t.minute;
 
@@ -147,16 +158,18 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
     }
     FocusManager.instance.primaryFocus?.unfocus();
 
-    final ok = await ref.read(saveSettingsControllerProvider.notifier).save(
-      WorkSettings(
-        workStart: _format(_start),
-        workEnd: _format(_end),
-        graceMinutes: _grace.round(),
-        officeLat: double.parse(_lat.text.trim()),
-        officeLng: double.parse(_lng.text.trim()),
-        radiusM: int.parse(_radius.text.trim()),
-      ),
-    );
+    final ok = await ref
+        .read(saveSettingsControllerProvider.notifier)
+        .save(
+          WorkSettings(
+            workStart: _format(_start),
+            workEnd: _format(_end),
+            graceMinutes: _grace.round(),
+            officeLat: double.parse(_lat.text.trim()),
+            officeLng: double.parse(_lng.text.trim()),
+            radiusM: int.parse(_radius.text.trim()),
+          ),
+        );
     if (ok) AppSnackBar.success('Settings saved');
   }
 
@@ -200,7 +213,10 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
     });
 
     final saving = ref.watch(saveSettingsControllerProvider).isLoading;
-    const decimal = TextInputType.numberWithOptions(decimal: true, signed: true);
+    const decimal = TextInputType.numberWithOptions(
+      decimal: true,
+      signed: true,
+    );
 
     return Form(
       key: _formKey,
@@ -273,9 +289,9 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
                     ),
                     icon: _locating
                         ? const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
                         : const Icon(Icons.my_location_rounded, size: 20),
                     label: const Text('Use my current location'),
                   ),

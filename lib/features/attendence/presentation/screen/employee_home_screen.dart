@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:staff_track/core/utils/app_colors.dart';
+import 'package:staff_track/features/auth/presentation/widgets/logout_button.dart';
 import '../../../../core/error/app_exception.dart';
 import '../../../../core/widgets/app_snackbar.dart';
 import '../../domain/entities/attendance_record.dart';
@@ -55,6 +56,7 @@ class EmployeeHomeScreen extends ConsumerWidget {
         centerTitle: true,
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.white,
+        actions: const [LogoutButton()],
       ),
       body: records.when(
         loading: () => const Center(

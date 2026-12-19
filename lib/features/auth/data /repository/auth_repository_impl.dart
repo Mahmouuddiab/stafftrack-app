@@ -30,4 +30,7 @@ class AuthRepositoryImpl implements AuthRepository {
         currentPassword: currentPassword,
         newPassword: newPassword,
       );
+
+  @override
+  Future<void> logout() => _local.clear();
 }

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:staff_track/features/auth/domain/usecase/change_password_usecase.dart';
 import 'package:staff_track/features/auth/domain/usecase/login_usecase.dart';
+import 'package:staff_track/features/auth/domain/usecase/logout_usecase.dart';
 import '../../data /ds/auth_ds.dart';
 import '../../data /ds/auth_local_ds.dart';
 import '../../data /repository/auth_repository_impl.dart';
@@ -79,3 +80,7 @@ final changePasswordControllerProvider =
     AsyncNotifierProvider<ChangePasswordController, void>(
       ChangePasswordController.new,
     );
+
+final logoutUseCaseProvider = Provider(
+      (ref) => LogoutUseCase(ref.watch(authRepositoryProvider)),
+);
